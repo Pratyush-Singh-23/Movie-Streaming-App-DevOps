@@ -6,7 +6,7 @@ pipeline {
   }
 
   environment {
-    REGISTRY = "jinny1"
+    REGISTRY = "pratyushsingh23"
     BACKEND_IMAGE = "movie-streaming-backend-nodejs"
     FRONTEND_IMAGE = "movie-streaming-frontend"
     KUBE_NAMESPACE = "default"

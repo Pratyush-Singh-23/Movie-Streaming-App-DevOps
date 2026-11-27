@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: node-app
-        image: movie-streaming-backend-nodejs
+        image: pratyushsingh23/movie-streaming-backend-nodejs
         imagePullPolicy: Always
         ports:
         - containerPort: 3000

@@ -66,7 +66,7 @@ const upload = multer({
 // Helper function to upload files to S3
 const uploadToS3 = async (fileBuffer, fileName, contentType) => {
   const uploadParams = {
-    Bucket: 'gfg43-movie-streaming-proj-bucket',
+    Bucket: 'movie-bucket-streaming-app',
     Key: fileName,
     Body: fileBuffer,
     ContentType: contentType,

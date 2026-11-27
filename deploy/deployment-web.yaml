@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: web
-        image: movie-streaming-frontend
+        image: pratyushsingh23/movie-streaming-frontend
         imagePullPolicy: Always
         ports:
         - containerPort: 80
