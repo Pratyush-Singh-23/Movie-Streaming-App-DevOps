@@ -64,71 +64,28 @@ pipeline {
     //   }
     // }
 
-    
-stage('Docker Build & Push') {
-    agent { label 'ec2' }
-
-    steps {
-        echo "Starting Docker Build & Push"
-
-        sh '''
-            set -eux
-
-            echo "=== Agent information ==="
-            whoami
-            pwd
-
-            echo "=== Docker version ==="
-            docker --version
-
-            echo "=== Docker daemon ==="
-            docker info
-
-            echo "=== Checking Dockerfiles ==="
-            ls -la
-            ls -la ./html
-
-            test -f Dockerfile
-            test -f ./html/Dockerfile
-        '''
-
+    stage('Docker Build & Push') {
+      agent { label 'ec2' }
+      steps {
         withCredentials([
-            usernamePassword(
-                credentialsId: 'dockerhub-creds',
-                usernameVariable: 'DOCKER_USER',
-                passwordVariable: 'DOCKER_PASS'
-            )
+          usernamePassword(credentialsId: 'dockerhub-creds',
+          usernameVariable: 'DOCKER_USER',
+          passwordVariable: 'DOCKER_PASS')
         ]) {
-            sh '''
-                set -eux
+          sh '''
+            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
 
-                echo "=== Docker Hub login ==="
-                echo "$DOCKER_PASS" | docker login \
-                    -u "$DOCKER_USER" \
-                    --password-stdin
+            docker build -t $REGISTRY/$BACKEND_IMAGE:$IMAGE_TAG .
+            docker build -t $REGISTRY/$FRONTEND_IMAGE:$IMAGE_TAG ./html
 
-                echo "=== Backend build ==="
-                docker build \
-                    -t "$REGISTRY/$BACKEND_IMAGE:$IMAGE_TAG" .
+            docker push $REGISTRY/$BACKEND_IMAGE:$IMAGE_TAG
+            docker push $REGISTRY/$FRONTEND_IMAGE:$IMAGE_TAG
 
-                echo "=== Frontend build ==="
-                docker build \
-                    -t "$REGISTRY/$FRONTEND_IMAGE:$IMAGE_TAG" ./html
-
-                echo "=== Backend push ==="
-                docker push \
-                    "$REGISTRY/$BACKEND_IMAGE:$IMAGE_TAG"
-
-                echo "=== Frontend push ==="
-                docker push \
-                    "$REGISTRY/$FRONTEND_IMAGE:$IMAGE_TAG"
-
-                docker logout
-            '''
+            docker logout
+          '''
         }
+      }
     }
-}
-
 
     stage('Manual Approval (PROD)') {
       agent { label 'ec2' }
